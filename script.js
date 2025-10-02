@@ -32,16 +32,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 2. Scroll-triggered Animations
     const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry, index) => {
+        entries.forEach((entry) => {
             if (entry.isIntersecting) {
                 entry.target.classList.add('show');
-                // Set order for staggered animation
                 const card = entry.target;
-                const parentGrid = card.closest('.project-grid, .skills-grid, .timeline');
-                if (parentGrid) {
-                    const cards = Array.from(parentGrid.children);
-                    const cardIndex = cards.indexOf(card);
-                    card.style.setProperty('--order', cardIndex);
+                const parentContainer = card.closest('.project-grid, .skills-grid, .timeline');
+                if (parentContainer) {
+                    const items = Array.from(parentContainer.querySelectorAll('.hidden'));
+                    const itemIndex = items.indexOf(card);
+                    card.style.setProperty('--order', itemIndex);
                 }
             }
         });
@@ -60,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let current = '';
         sections.forEach(section => {
             const sectionTop = section.offsetTop;
-            if (pageYOffset >= sectionTop - 150) {
+            if (window.pageYOffset >= sectionTop - 150) {
                 current = section.getAttribute('id');
             }
         });
@@ -82,10 +81,10 @@ document.addEventListener('DOMContentLoaded', () => {
     cursorOutline.className = 'cursor-outline';
     document.body.appendChild(cursorOutline);
 
-    window.addEventListener('mousemove', (e) => {
+        window.addEventListener('mousemove', (e) => {
         const posX = e.clientX;
         const posY = e.clientY;
-
+        
         cursorDot.style.left = `${posX}px`;
         cursorDot.style.top = `${posY}px`;
 
@@ -94,13 +93,13 @@ document.addEventListener('DOMContentLoaded', () => {
             top: `${posY}px`
         }, { duration: 500, fill: "forwards" });
 
-        const x = (posX / window.innerWidth) * 2 - 1;
-        const y = (posY / window.innerHeight) * 2 - 1;
+        // Ini yang terpenting untuk efek 3D card
+        const x = (posX / window.innerWidth) * 2 - 1; 
+        const y = (posY / window.innerHeight) * 2 - 1; 
         
         document.documentElement.style.setProperty('--mouse-x', x.toFixed(4));
         document.documentElement.style.setProperty('--mouse-y', y.toFixed(4));
-    });
-
+});
     // 5. Skill Modal (Pop-up) Logic
     const skillCards = document.querySelectorAll('.skill-card');
     const modalContainer = document.getElementById('skill-modal');
@@ -111,15 +110,26 @@ document.addEventListener('DOMContentLoaded', () => {
     const skillData = {
         frontend: {
             title: "Front-End Development",
-            skills: ["HTML5", "CSS3", "JavaScript (ES6+)"]
+            skills: [
+                { name: "HTML5", icon: "devicon-html5-plain" },
+                { name: "CSS3", icon: "devicon-css3-plain" },
+                { name: "JavaScript", icon: "devicon-javascript-plain" }
+            ]
         },
         design: {
             title: "Design",
-            skills: ["Figma", "Canva", "Adobe Photoshop"]
+            skills: [
+                { name: "Figma", icon: "devicon-figma-plain" },
+                { name: "Canva", icon: "devicon-canva-original" },
+                { name: "Adobe Photoshop", icon: "devicon-photoshop-plain" }
+            ]
         },
         tools: {
             title: "Tools & Platforms",
-            skills: ["Git & GitHub", "Vercel"]
+            skills: [
+                { name: "Git & GitHub", icon: "devicon-github-original" },
+                { name: "Vercel", icon: "devicon-vercel-original" }
+            ]
         }
     };
 
@@ -129,10 +139,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const data = skillData[skillId];
 
             modalTitle.textContent = data.title;
-            modalSkillList.innerHTML = '';
+            modalSkillList.innerHTML = ''; 
+            
             data.skills.forEach(skill => {
                 const li = document.createElement('li');
-                li.textContent = skill;
+                li.innerHTML = `
+                    <i class="${skill.icon}"></i>
+                    <span>${skill.name}</span>
+                `;
                 modalSkillList.appendChild(li);
             });
 

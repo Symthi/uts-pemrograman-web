@@ -366,7 +366,6 @@ section {
 .top    { transform: rotateX(90deg) translateZ(75px); }
 .bottom { transform: rotateX(-90deg) translateZ(75px); }
 
-
 /* Education Section */
 .timeline {
     position: relative;
@@ -386,10 +385,9 @@ section {
 .timeline-item {
     padding: 10px 40px;
     position: relative;
-    width: 50%;
+    width: 100%; 
 }
-.timeline-item:nth-child(odd) { left: 0; text-align: right; }
-.timeline-item:nth-child(even) { left: 50%; text-align: left; }
+
 .timeline-item::after {
     content: '';
     position: absolute;
@@ -402,8 +400,34 @@ section {
     z-index: 1;
     box-shadow: 0 0 10px var(--primary-color);
 }
-.timeline-item:nth-child(odd)::after { right: -8px; }
-.timeline-item:nth-child(even)::after { left: -8px; }
+
+/* --- KODE PERBAIKAN DIMULAI DI SINI --- */
+.timeline-link {
+    position: relative;
+    width: 50%; 
+}
+
+.timeline-link:nth-child(odd) {
+    left: 0;
+}
+.timeline-link:nth-child(odd) .timeline-item {
+    text-align: right;
+}
+.timeline-link:nth-child(odd) .timeline-item::after {
+    right: -8px;
+}
+
+.timeline-link:nth-child(even) {
+    left: 50%;
+}
+.timeline-link:nth-child(even) .timeline-item {
+    text-align: left;
+}
+.timeline-link:nth-child(even) .timeline-item::after {
+    left: -8px;
+}
+/* --- KODE PERBAIKAN SELESAI DI SINI --- */
+
 .timeline-content {
     padding: 20px;
     background: var(--bg-light);
@@ -414,6 +438,13 @@ section {
 .timeline-date { color: var(--secondary-color); font-size: 0.9rem; margin: 5px 0; }
 
 /* Projects Section */
+#projects > p {
+    font-size: 1.1rem;
+    margin-bottom: 50px;
+    max-width: 600px;
+    text-align: center;
+}
+
 .project-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -434,7 +465,7 @@ section {
     transition: transform 0.6s;
     transform-style: preserve-3d;
 }
-.project-card:hover .project-card-inner {
+.project-card:not(.project-card-soon):hover .project-card-inner {
     transform: rotateY(180deg);
 }
 .project-card-front, .project-card-back {
@@ -478,6 +509,30 @@ section {
 .project-card-back a:hover {
     background: var(--secondary-color);
     color: var(--bg-color);
+}
+/* Styling untuk Kartu Proyek "SOON" */
+.project-card-soon .project-card-inner {
+    transform: none !important; 
+    cursor: not-allowed;
+}
+.project-card-soon .project-card-front {
+    background: repeating-linear-gradient(
+        45deg,
+        var(--bg-light),
+        var(--bg-light) 10px,
+        #1a242f 10px,
+        #1a242f 20px
+    );
+    border-style: dashed;
+    opacity: 0.6;
+    align-items: center;
+    justify-content: center;
+}
+.project-card-soon .project-card-front h3 {
+    color: var(--accent-color);
+    font-size: 2.5rem;
+    font-family: var(--font-primary);
+    font-weight: 900;
 }
 
 
@@ -525,8 +580,7 @@ footer {
     opacity: 1;
     transform: translateY(0);
 }
-.project-card.show, .skill-card.show { transition-delay: calc(var(--order) * 100ms); }
-.timeline-item.show { transition-delay: calc(var(--order) * 150ms); }
+.project-card.show, .skill-card.show, .timeline-item.show { transition-delay: calc(var(--order) * 100ms); }
 
 
 /* Biodata Styling */
@@ -649,10 +703,41 @@ footer {
     font-size: 1.1rem;
     text-align: center;
     transition: background 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px; 
 }
 #modal-skill-list li:hover {
     background: var(--bg-light);
 }
+#modal-skill-list li i {
+    font-size: 2rem; 
+    color: var(--accent-color); 
+}
+
+/* Styling untuk Timeline Link */
+.timeline-link {
+    text-decoration: none; 
+    color: inherit; 
+    display: block; 
+    position: relative; 
+}
+
+.timeline a.timeline-link:nth-child(odd),
+.timeline a.timeline-link:nth-child(even) {
+    width: 50%;
+}
+
+.timeline-link .timeline-content {
+    transition: border-color 0.3s, box-shadow 0.3s; 
+}
+
+.timeline-link:hover .timeline-content {
+    border-color: var(--secondary-color); 
+    box-shadow: 0 0 15px var(--secondary-color); 
+}
+
 
 /* Responsive Design */
 @media (max-width: 768px) {
@@ -676,14 +761,123 @@ footer {
     .timeline::after {
         left: 20px;
     }
-    .timeline-item {
+    .timeline-item,
+    .timeline a.timeline-link,
+    .timeline a.timeline-link .timeline-item {
         width: 100%;
         left: 0 !important;
         padding-left: 60px;
         padding-right: 15px;
         text-align: left !important;
     }
-    .timeline-item::after {
+    
+    .timeline-item::after,
+    .timeline a.timeline-link .timeline-item::after {
         left: 12px !important;
     }
+}
+
+/* --- Efek 3D Berbasis Kursor untuk Card --- */
+.skill-card,
+.project-card,
+.timeline-link .timeline-item { 
+    transform: rotateX(calc(var(--mouse-y) * -5deg)) rotateY(calc(var(--mouse-x) * 5deg)); 
+    transition: transform 0.2s ease-out; 
+    perspective: 1000px; 
+    transform-style: preserve-3d; 
+    position: relative; 
+    z-index: 1; 
+}
+
+/* Override untuk kartu SOON agar tidak beranimasi 3D */
+.project-card-soon {
+    transform: none !important;
+}
+
+/* Override untuk elemen di dalam timeline-item agar tidak ikut ter-transform secara aneh */
+.timeline-item .timeline-content {
+    transform: translateZ(0); 
+}
+
+/* --- CSS untuk Logo Kustom di Kartu Proyek --- */
+
+/* Wadah umum untuk logo agar rapi */
+.project-logo-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px; 
+    height: 100%; 
+}
+
+/* LOGO 1: PROJEK AKHIR (Hexagon Solid) */
+.logo-projek-akhir {
+    width: 60px;
+    height: 34.64px;
+    background-color: var(--primary-color);
+    position: relative;
+    box-shadow: 0 0 15px var(--primary-color);
+    transition: all 0.3s ease;
+}
+
+.logo-projek-akhir::before,
+.logo-projek-akhir::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    border-left: 30px solid transparent;
+    border-right: 30px solid transparent;
+}
+
+.logo-projek-akhir::before {
+    bottom: 100%;
+    border-bottom: 17.32px solid var(--primary-color);
+}
+
+.logo-projek-akhir::after {
+    top: 100%;
+    width: 0;
+    border-top: 17.32px solid var(--primary-color);
+}
+
+/* Efek hover untuk logo Projek Akhir */
+.project-card:hover .logo-projek-akhir {
+    transform: scale(1.1) rotate(15deg);
+    box-shadow: 0 0 25px var(--primary-color);
+}
+
+
+/* LOGO 2: PROJEK PRAKTIKUM (Kurung Kode & Kursor Berkedip) */
+.logo-projek-praktikum {
+    font-family: var(--font-secondary);
+    font-size: 3rem;
+    color: var(--secondary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-shadow: 0 0 10px var(--secondary-color);
+    transition: all 0.3s ease;
+}
+
+.logo-projek-praktikum .cursor {
+    display: inline-block;
+    width: 15px;
+    height: 3rem;
+    background: var(--accent-color);
+    margin: 0 5px;
+    box-shadow: 0 0 10px var(--accent-color);
+    animation: blink 1.2s infinite steps(1);
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* Efek hover untuk logo Projek Praktikum */
+.project-card:hover .logo-projek-praktikum {
+    text-shadow: 0 0 20px var(--secondary-color);
+    transform: scale(1.1);
 }
