@@ -1,17 +1,88 @@
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', () => {
 
-    // --- Preloader ---
-    const preloader = document.getElementById('preloader');
-    window.addEventListener('load', () => {
-        preloader.style.opacity = '0';
-        preloader.style.visibility = 'hidden';
+    // 1. Text Decoding Effect for Hero Title
+    const heroTitle = document.querySelector('.decode-text');
+    if (heroTitle) {
+        const originalText = heroTitle.dataset.text;
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()';
+        let interval = null;
+
+        const decodeEffect = () => {
+            let iteration = 0;
+            clearInterval(interval);
+            
+            interval = setInterval(() => {
+                heroTitle.innerText = heroTitle.innerText.split("")
+                    .map((letter, index) => {
+                        if (index < iteration) {
+                            return originalText[index];
+                        }
+                        return chars[Math.floor(Math.random() * chars.length)];
+                    })
+                    .join("");
+
+                if (iteration >= originalText.length) {
+                    clearInterval(interval);
+                }
+                iteration += 1 / 3;
+            }, 30);
+        };
+        setTimeout(decodeEffect, 500);
+    }
+
+    // 2. Scroll-triggered Animations
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, index) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('show');
+                // Set order for staggered animation
+                const card = entry.target;
+                const parentGrid = card.closest('.project-grid, .skills-grid, .timeline');
+                if (parentGrid) {
+                    const cards = Array.from(parentGrid.children);
+                    const cardIndex = cards.indexOf(card);
+                    card.style.setProperty('--order', cardIndex);
+                }
+            }
+        });
+    }, {
+        threshold: 0.1
+    });
+    const hiddenElements = document.querySelectorAll('.hidden');
+    hiddenElements.forEach(el => observer.observe(el));
+
+
+    // 3. Active Navigation Link on Scroll
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    window.addEventListener('scroll', () => {
+        let current = '';
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop;
+            if (pageYOffset >= sectionTop - 150) {
+                current = section.getAttribute('id');
+            }
+        });
+
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href').includes(current)) {
+                link.classList.add('active');
+            }
+        });
     });
 
-    // --- Custom Cursor ---
-    const cursorDot = document.querySelector('.cursor-dot');
-    const cursorOutline = document.querySelector('.cursor-outline');
+    // 4. Custom Cursor & Parallax Effect
+    const cursorDot = document.createElement('div');
+    cursorDot.className = 'cursor-dot';
+    document.body.appendChild(cursorDot);
 
-    window.addEventListener('mousemove', function(e) {
+    const cursorOutline = document.createElement('div');
+    cursorOutline.className = 'cursor-outline';
+    document.body.appendChild(cursorOutline);
+
+    window.addEventListener('mousemove', (e) => {
         const posX = e.clientX;
         const posY = e.clientY;
 
@@ -22,93 +93,63 @@ document.addEventListener('DOMContentLoaded', function() {
             left: `${posX}px`,
             top: `${posY}px`
         }, { duration: 500, fill: "forwards" });
+
+        const x = (posX / window.innerWidth) * 2 - 1;
+        const y = (posY / window.innerHeight) * 2 - 1;
+        
+        document.documentElement.style.setProperty('--mouse-x', x.toFixed(4));
+        document.documentElement.style.setProperty('--mouse-y', y.toFixed(4));
     });
 
+    // 5. Skill Modal (Pop-up) Logic
+    const skillCards = document.querySelectorAll('.skill-card');
+    const modalContainer = document.getElementById('skill-modal');
+    const modalCloseBtn = document.getElementById('modal-close');
+    const modalTitle = document.getElementById('modal-title');
+    const modalSkillList = document.getElementById('modal-skill-list');
 
-    // --- Typed.js (Sama seperti sebelumnya) ---
-    const options = {
-        strings: ["Websites.", "Experiences.", "the Future."],
-        typeSpeed: 70,
-        backSpeed: 50,
-        loop: true,
-        cursorChar: '_',
+    const skillData = {
+        frontend: {
+            title: "Front-End Development",
+            skills: ["HTML5", "CSS3", "JavaScript (ES6+)"]
+        },
+        design: {
+            title: "Design",
+            skills: ["Figma", "Canva", "Adobe Photoshop"]
+        },
+        tools: {
+            title: "Tools & Platforms",
+            skills: ["Git & GitHub", "Vercel"]
+        }
     };
-    const typed = new Typed('.typing', options);
 
-    // --- Hamburger Menu ---
-    const hamburger = document.querySelector('.hamburger');
-    const navLinks = document.querySelector('.nav-links');
+    skillCards.forEach(card => {
+        card.addEventListener('click', () => {
+            const skillId = card.dataset.skillId;
+            const data = skillData[skillId];
 
-    hamburger.addEventListener('click', () => {
-        hamburger.classList.toggle('active');
-        navLinks.classList.toggle('active');
-    });
+            modalTitle.textContent = data.title;
+            modalSkillList.innerHTML = '';
+            data.skills.forEach(skill => {
+                const li = document.createElement('li');
+                li.textContent = skill;
+                modalSkillList.appendChild(li);
+            });
 
-    // --- Smooth Scrolling & Close mobile menu on click ---
-    const allNavLinks = document.querySelectorAll('.nav-links a, .cta-button');
-
-    allNavLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            e.preventDefault();
-            const targetId = this.getAttribute('href');
-            const targetElement = document.querySelector(targetId);
-            
-            if (targetElement) {
-                window.scrollTo({
-                    top: targetElement.offsetTop - 70,
-                    behavior: 'smooth'
-                });
-            }
-
-            // Close menu on mobile after click
-            if (navLinks.classList.contains('active')) {
-                hamburger.classList.remove('active');
-                navLinks.classList.remove('active');
-            }
+            modalContainer.classList.add('show');
         });
     });
 
-    // --- Scroll Animation ---
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('show');
-            } else {
-                // Opsional: hapus kelas jika ingin animasi berulang setiap kali scroll
-                // entry.target.classList.remove('show');
-            }
-        });
+    const closeModal = () => {
+        modalContainer.classList.remove('show');
+    };
 
-// ... (kode untuk Scroll Animation masih ada di sini) ...
-    const hiddenElements = document.querySelectorAll('.hidden');
-    hiddenElements.forEach((el) => observer.observe(el));
+    modalCloseBtn.addEventListener('click', closeModal);
 
-
-    // --- TAMBAHKAN KODE BARU ANDA DI SINI ---
-    // --- 3D Tilt Effect for Project Cards ---
-    const cards = document.querySelectorAll('.card');
-    cards.forEach(card => {
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left - rect.width / 2;
-            const y = e.clientY - rect.top - rect.height / 2;
-            const rotateX = -y / 20; // Kontrol intensitas rotasi
-            const rotateY = x / 20;
-
-            card.style.setProperty('--x', `${rotateY}deg`);
-            card.style.setProperty('--y', `${rotateX}deg`);
-        });
-
-        card.addEventListener('mouseleave', () => {
-            card.style.setProperty('--x', '0deg');
-            card.style.setProperty('--y', '0deg');
-        });
+    modalContainer.addEventListener('click', (e) => {
+        if (e.target === modalContainer) {
+            closeModal();
+        }
     });
-    // --- AKHIR DARI KODE BARU ANDA ---
 
-
-}); // <-- Ini adalah baris terakhir dari file script.js
-
-    const hiddenElements = document.querySelectorAll('.hidden');
-    hiddenElements.forEach((el) => observer.observe(el));
 });
